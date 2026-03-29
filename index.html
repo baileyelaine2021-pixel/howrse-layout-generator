@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Howrse Layout Generator</title>
+<style>
+body {
+  font-family: Arial;
+  background: linear-gradient(to right, #f8e8ff, #e8f0ff);
+  padding: 20px;
+}
+
+.container {
+  max-width: 700px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+}
+
+input, textarea, select {
+  width: 100%;
+  margin: 8px 0;
+  padding: 8px;
+}
+
+button {
+  background: #b57edc;
+  color: white;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.preview {
+  margin-top: 20px;
+  padding: 15px;
+  border: 1px solid #ccc;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>🐎 Howrse Layout Generator</h2>
+
+<label>Title</label>
+<input id="title">
+
+<label>Content</label>
+<textarea id="content"></textarea>
+
+<label>Banner Image URL</label>
+<input id="banner">
+
+<label>Theme</label>
+<select id="theme">
+  <option value="pastel">Pastel</option>
+  <option value="dark">Dark</option>
+  <option value="nature">Nature</option>
+</select>
+
+<label>Add Sections</label>
+<textarea id="sections" placeholder="Example:
+About Me
+My Horses
+Sales"></textarea>
+
+<button onclick="generate()">Generate Layout</button>
+
+<h3>Copy to Howrse:</h3>
+<textarea id="output" rows="10"></textarea>
+
+<div class="preview" id="preview"></div>
+
+</div>
+
+<script>
+function generate() {
+  let title = document.getElementById("title").value;
+  let content = document.getElementById("content").value;
+  let banner = document.getElementById("banner").value;
+  let theme = document.getElementById("theme").value;
+  let sections = document.getElementById("sections").value.split("\n");
+
+  let bg, text;
+
+  if(theme === "pastel") {
+    bg = "#ffe6f7";
+    text = "#4a2c5a";
+  } else if(theme === "dark") {
+    bg = "#2b2b2b";
+    text = "#ffffff";
+  } else {
+    bg = "#e6ffe6";
+    text = "#2f5a2f";
+  }
+
+  let sectionHTML = "";
+  sections.forEach(s => {
+    if(s.trim() !== "") {
+      sectionHTML += `<div style="margin-top:10px; padding:10px; background:white; border-radius:8px;">
+        <b>${s}</b>
+      </div>`;
+    }
+  });
+
+  let code = `
+<div style="background:${bg}; color:${text}; padding:15px; border-radius:15px;">
+  ${banner ? `<img src="${banner}" style="width:100%; border-radius:10px;">` : ""}
+  <h2 style="text-align:center;">${title}</h2>
+  <p>${content}</p>
+  ${sectionHTML}
+</div>
+  `;
+
+  document.getElementById("output").value = code;
+  document.getElementById("preview").innerHTML = code;
+}
+</script>
+
+</body>
+</html>
