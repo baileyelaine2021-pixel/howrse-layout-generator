@@ -1,16 +1,17 @@
+
 <!DOCTYPE html>
 <html>
 <head>
 <title>Howrse Layout Generator</title>
 <style>
 body {
-  font-family: Arial;
+  font-family: Arial, sans-serif;
   background: linear-gradient(to right, #f8e8ff, #e8f0ff);
   padding: 20px;
 }
 
 .container {
-  max-width: 700px;
+  max-width: 850px;
   margin: auto;
   background: white;
   padding: 20px;
@@ -21,6 +22,25 @@ input, textarea, select {
   width: 100%;
   margin: 8px 0;
   padding: 8px;
+}
+
+input[type="color"] {
+  padding: 0;
+  height: 40px;
+}
+
+.color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.color-square {
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  border-radius: 4px;
 }
 
 button {
@@ -44,28 +64,69 @@ button {
 <div class="container">
 
 <h2>🐎 Howrse Layout Generator</h2>
+<p>
+This generator helps you create a custom Howrse layout. <br>
+<strong>How to use:</strong> Fill in the main title, box titles (one per line), choose fonts, sizes, and colors. Add body text and select colors for boxes and page. Enter an image URL and choose where the image appears. Click <em>Generate Layout</em> to preview and copy the HTML.
+</p>
 
-<label>Title</label>
-<input id="title">
+<label>Main Title</label>
+<input id="mainTitle">
 
-<label>Content</label>
-<textarea id="content"></textarea>
+<label>Box Titles (one per line)</label>
+<textarea id="boxTitles" placeholder="About Me&#10;My Horses&#10;Sales"></textarea>
 
-<label>Banner Image URL</label>
-<input id="banner">
-
-<label>Theme</label>
-<select id="theme">
-  <option value="pastel">Pastel</option>
-  <option value="dark">Dark</option>
-  <option value="nature">Nature</option>
+<label>Title Font</label>
+<select id="titleFont">
+  <option value="Arial, sans-serif">Arial</option>
+  <option value="Verdana, sans-serif">Verdana</option>
+  <option value="Georgia, serif">Georgia</option>
+  <option value="Courier New, monospace">Courier New</option>
+  <option value="Tahoma, sans-serif">Tahoma</option>
+  <option value="Times New Roman, serif">Times New Roman</option>
 </select>
 
-<label>Add Sections</label>
-<textarea id="sections" placeholder="Example:
-About Me
-My Horses
-Sales"></textarea>
+<label>Title Size (px)</label>
+<input type="number" id="titleSize" value="24">
+
+<label>Title Color</label>
+<input type="color" id="titleColor" value="#4a2c5a">
+
+<label>Box Background Color</label>
+<div class="color-grid" id="boxColorGrid"></div>
+<input type="color" id="boxColorCustom" value="#ffffff">
+
+<label>Body Text</label>
+<textarea id="bodyText" placeholder="Enter your content here"></textarea>
+
+<label>Body Font</label>
+<select id="bodyFont">
+  <option value="Arial, sans-serif">Arial</option>
+  <option value="Verdana, sans-serif">Verdana</option>
+  <option value="Georgia, serif">Georgia</option>
+  <option value="Courier New, monospace">Courier New</option>
+  <option value="Tahoma, sans-serif">Tahoma</option>
+  <option value="Times New Roman, serif">Times New Roman</option>
+</select>
+
+<label>Body Size (px)</label>
+<input type="number" id="bodySize" value="16">
+
+<label>Body Color</label>
+<input type="color" id="bodyColor" value="#000000">
+
+<label>Image URL</label>
+<input id="imageURL">
+
+<label>Image Placement</label>
+<select id="imagePlacement">
+  <option value="background">Background</option>
+  <option value="above">Above Boxes</option>
+  <option value="below">Below Boxes</option>
+</select>
+
+<label>Page Background Color</label>
+<div class="color-grid" id="pageColorGrid"></div>
+<input type="color" id="pageColorCustom" value="#ffe6f7">
 
 <button onclick="generate()">Generate Layout</button>
 
@@ -77,48 +138,72 @@ Sales"></textarea>
 </div>
 
 <script>
+// Basic color options for grid
+const basicColors = ["#ffffff","#f8f8f8","#ffe6f7","#e8f0ff","#e6ffe6","#fff0e6","#ffffe6","#e6ffff","#d9d9d9","#c0c0c0","#a0a0a0","#000000"];
+
+// Populate color grids
+function createColorGrid(gridId, inputId) {
+  const grid = document.getElementById(gridId);
+  basicColors.forEach(color => {
+    const div = document.createElement("div");
+    div.className = "color-square";
+    div.style.background = color;
+    div.addEventListener("click", () => {
+      document.getElementById(inputId).value = color;
+    });
+    grid.appendChild(div);
+  });
+}
+
+createColorGrid("boxColorGrid", "boxColorCustom");
+createColorGrid("pageColorGrid", "pageColorCustom");
+
+// Generate layout
 function generate() {
-  let title = document.getElementById("title").value;
-  let content = document.getElementById("content").value;
-  let banner = document.getElementById("banner").value;
-  let theme = document.getElementById("theme").value;
-  let sections = document.getElementById("sections").value.split("\n");
+  const mainTitle = document.getElementById("mainTitle").value;
+  const boxTitles = document.getElementById("boxTitles").value.split("\n").filter(t => t.trim() !== "");
+  const titleFont = document.getElementById("titleFont").value;
+  const titleSize = document.getElementById("titleSize").value;
+  const titleColor = document.getElementById("titleColor").value;
+  const boxColor = document.getElementById("boxColorCustom").value;
+  const bodyText = document.getElementById("bodyText").value;
+  const bodyFont = document.getElementById("bodyFont").value;
+  const bodySize = document.getElementById("bodySize").value;
+  const bodyColor = document.getElementById("bodyColor").value;
+  const imageURL = document.getElementById("imageURL").value;
+  const imagePlacement = document.getElementById("imagePlacement").value;
+  const pageColor = document.getElementById("pageColorCustom").value;
 
-  let bg, text;
+  let imageHTML = imageURL ? `<img src="${imageURL}" style="width:100%; border-radius:10px;">` : "";
 
-  if(theme === "pastel") {
-    bg = "#ffe6f7";
-    text = "#4a2c5a";
-  } else if(theme === "dark") {
-    bg = "#2b2b2b";
-    text = "#ffffff";
-  } else {
-    bg = "#e6ffe6";
-    text = "#2f5a2f";
-  }
-
-  let sectionHTML = "";
-  sections.forEach(s => {
-    if(s.trim() !== "") {
-      sectionHTML += `<div style="margin-top:10px; padding:10px; background:white; border-radius:8px;">
-        <b>${s}</b>
-      </div>`;
-    }
+  let boxesHTML = "";
+  boxTitles.forEach(title => {
+    boxesHTML += `<div style="margin-top:10px; padding:10px; background:${boxColor}; border-radius:8px;">
+      <b style="font-family:${titleFont}; font-size:${titleSize}px; color:${titleColor}">${title}</b>
+      <p style="font-family:${bodyFont}; font-size:${bodySize}px; color:${bodyColor}">${bodyText}</p>
+    </div>`;
   });
 
-  let code = `
-<div style="background:${bg}; color:${text}; padding:15px; border-radius:15px;">
-  ${banner ? `<img src="${banner}" style="width:100%; border-radius:10px;">` : ""}
-  <h2 style="text-align:center;">${title}</h2>
-  <p>${content}</p>
-  ${sectionHTML}
-</div>
-  `;
+  let finalHTML = `<div style="background:${pageColor}; padding:15px; border-radius:15px;">`;
 
-  document.getElementById("output").value = code;
-  document.getElementById("preview").innerHTML = code;
+  if(imagePlacement === "background") {
+    finalHTML = `<div style="background:${pageColor} url('${imageURL}') center/cover no-repeat; padding:15px; border-radius:15px;">`;
+  } else if(imagePlacement === "above") {
+    finalHTML += imageHTML;
+  }
+
+  finalHTML += `<h2 style="text-align:center; font-family:${titleFont}; font-size:${titleSize}px; color:${titleColor}">${mainTitle}</h2>`;
+  finalHTML += boxesHTML;
+
+  if(imagePlacement === "below") {
+    finalHTML += imageHTML;
+  }
+
+  finalHTML += `</div>`;
+
+  document.getElementById("output").value = finalHTML;
+  document.getElementById("preview").innerHTML = finalHTML;
 }
 </script>
-
 </body>
 </html>
